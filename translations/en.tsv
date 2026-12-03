@@ -230,6 +230,7 @@
 シュヤクはおれだ	I'm the star here.
 まだまだいけるゼ	I can keep going!
 オレ、キＯガイ？	Am I cr*zy?
+コノ※〒♯ヤロウ	You #@%! jerk!
 オゥイェァワォ！	Oh yeah, wow!
 きらわれた？	Do they hate me?		They hate me?
 もっとつよいハズ	I should be stronger.		Should be stronger
@@ -271,7 +272,7 @@
 もはやムテキなり	Now truly invincible!		Truly invincible!
 つかれたね	Tiring, huh?		Tired, huh?
 
-# ---- staff credits (HAGECHO.BIN 0x225f8c): roles translated, names romanised in Japanese order; ／ and ＆ kept full-width in case the credits routine splits on them ----
+# ---- staff credits (HAGECHO.BIN 0x225f8c): roles translated, names romanised in Japanese order; the staff roll draws in 2-byte units, so ／ ＆ ～ are written as ASCII there (tools/en_disc.py unit_text) ----
 さんくず／がんぞー	Thanks／Ganzo
 しゃちょー／まえがわ　まさと	President／Maegawa Masato
 おかねのかかりよ／はるこ	Money Lady／Haruko
@@ -301,7 +302,7 @@
 ユキヲ／みどりかわ　ひかる	Yukiwo／Midorikawa Hikaru
 あにめーしょんせいさく／こみやま　ともはる	Animation Production／Komiyama Tomoharu
 はいけいれいあうと／いわさ　ただし	Background Layout／Iwasa Tadashi
-きはら　ゆうじ	Kihara Yuji
+はいけいすたっふ／たばた　みか,ほり　そうたろう,きはら　ゆうじ	Background Staff／Tabata Mika, Hori Sotaro, Kihara Yuji
 びじゅつかんとく／かりや　ひろみ	Art Director／Kariya Hiromi
 せいさくしんこう／タカハシ　ダイスケ	Production Manager／Takahashi Daisuke
 せいさくデスク／ひらた　ひろあき	Production Desk／Hirata Hiroaki

@@ -10,6 +10,7 @@ An English patch for **Rakugaki Showtime** (ラクガキショータイム), Tre
 - The control tips (Options > Demonstration > ソウサセツメイ).
 - The headings and buttons drawn as pictures: MODE SELECT, CHARACTER SELECT, NEXT STAGE, OK? and the rest.
 - The big sprite headings and banners: PAUSE, CONTINUE? YES / NO, START! and CLEAR!.
+- The staff roll (Options > Staff > Staff Roll): its credits, its heading and the company names in its centre.
 
 The title logo and FMV stay as they are, for now.
 
@@ -41,8 +42,8 @@ Copy the `.cue` next to the new `.bin`, and change the `FILE` line in the copy t
 
 | | |
 |---|---|
-| CRC32 | `97f989b8` |
-| SHA-1 | `5a8ac2262e2b9f724fad034c5527bc08cebadef2` |
+| CRC32 | `96832d70` |
+| SHA-1 | `c0b2c014d74a2876acbaa3f15ce76c8b7cd4bf83` |
 
 It has been tested in the RetroArch PCSX ReARMed core.
 

@@ -3,7 +3,8 @@
 # turn and scale): the training text uses it for every 2-byte unit of a line, the units centred.
 # An SJIS unit is the game's 16 px glyph as before; a unit whose first byte is below 0x80 is two
 # half-width glyphs (ASCII 0x20..0x7f), one in each half of the quad, so English gets 8 px a letter
-# and the game's centring still holds. A space draws nothing.
+# and the game's centring still holds. A space draws nothing, nor does a unit whose first byte is
+# below 0x20 (0x02 padding, or the printer's 0x01 offset code that a right-aligned string starts with).
 #
 #   a0 corners (4 x/y pairs, 8 bytes apart), a1 r, a2 g, a3 b,
 #   16(sp) semi-transparent flag (byte), 20(sp) OT slot, 24(sp) the unit's 2 bytes
@@ -46,6 +47,8 @@ glyph:
         b       g_draw
         move    $a0, $v0
 g_ascii:
+        sltiu   $t2, $t0, 0x20          # a unit below 0x20 (padding, the printer's offset code)
+        bne     $t2, $zero, g_ret       #   draws nothing: its second byte is not a glyph
         move    $s3, $zero              # side 0, then 1
 g_side:
         addu    $t0, $s2, $s3

@@ -331,6 +331,7 @@ def find_strings(d, jb):
 def build_strings(files, adv, report):
     """Rewrites every en.tsv string in place. Returns the problems (too long, not found)."""
     probs = []
+    unit_lo, unit_hi = hagecho_entries(bytes(files["DO.BIN"]))[UNIT_ENTRY]
     for n, (ja, en, align, disc) in ((n, f[:4]) for n, f in read_tsv(TSV, 4)):
         if en == "=":
             continue
@@ -344,7 +345,10 @@ def build_strings(files, adv, report):
             probs.append(f"en.tsv:{n}: {ja} not found on the disc")
             continue
         for name, p, room in hits:
-            body = (bytes([1, max(1, min(255, off + 128))]) if off else b"") + txt
+            if name == "HAGECHO.BIN" and unit_lo <= p < unit_hi:   # drawn a 16 px unit at a time
+                body = unit_text((disc or en).replace("\\t", "\t").replace("\\\\", "\\"), align, len(jb), room)
+            else:
+                body = (bytes([1, max(1, min(255, off + 128))]) if off else b"") + txt
             if len(body) > room:                 # no room for the offset: spaces (4 px each) instead
                 body = b" " * max(0, min(room - len(txt), (off + 2) // 4)) + txt
             if len(body) < len(jb):
@@ -357,6 +361,35 @@ def build_strings(files, adv, report):
             d = files[name]
             d[p:p + room + 1] = body + bytes(room + 1 - len(body))
     return probs
+
+
+UNIT_ENTRY = 6   # HAGECHO entry 6 (s06rl, the staff roll) draws its text through f_8003ce18: units
+
+
+def unit_text(s, align, jlen, room):
+    """English for a string drawn a 16 px unit (2 bytes) at a time (glyph.s): two ASCII letters a unit,
+    and a full-width character must start a unit, so a space goes before one that would not. Aligned
+    with leading spaces (8 px each), not the printer's offset code, which units would draw. The credits'
+    ／ ＆ ～ become ASCII (the staff roll does not split on them)."""
+    s = s.replace("／", "/").replace("＆", "&").replace("～", "~")
+    def build(lead):
+        out = b" " * lead
+        for ch in s:
+            b = enc(ch)
+            if len(b) == 2 and len(out) % 2:
+                out += b" "
+            out += b
+        return out
+    body = build(0)
+    lead = {"c": (jlen - len(body)) // 2, "r": jlen - len(body)}.get(align, 0)
+    while lead > 0 and len(build(lead)) > min(room, jlen):
+        lead -= 1
+    body = build(max(0, lead))
+    if len(body) % 2:
+        body += b" "
+    if len(body) < jlen:
+        body += b"\x02" * (jlen - len(body))
+    return body
 
 
 def train_units(s):
@@ -503,22 +536,21 @@ BANNERS = [   # (word, list's address, its frames, where to put it, code that lo
 BANNER_HEIGHT = 40
 
 
-def build_big(ara, hag, entries):
-    """The big headings in English: letters into the frames, then the tables."""
+# Where each frame sits in VRAM once the game has uploaded entry 151 (texture page 768,0 or 768,256): u, v
+# (for reference: the patch itself writes the frames on the disc)
+BIG_VRAM = {0x7D: (0, 64, 32), 0x7E: (0, 0, 32), 0x7F: (0, 192, 32), 0x80: (0, 0, 96), 0x81: (0, 64, 96),
+            0x83: (0, 192, 96), 0x84: (0, 0, 160), 0x85: (0, 64, 160), 0x87: (0, 192, 160), 0x88: (256, 0, 0),
+            0x8A: (256, 128, 0), 0x8C: (256, 0, 64), 0x8D: (256, 64, 64), 0x8E: (256, 128, 64),
+            0x8F: (256, 192, 64), 0x90: (256, 0, 128), 0x91: (256, 64, 128), 0x93: (256, 192, 128),
+            0x94: (256, 0, 192), 0x95: (0, 128, 32)}
+
+
+def big_english(ara):
+    """The big headings and banners in English: {frame: box*box palette indices, row by row} for the
+    letters, and [(word, table's address, English table bytes, where the patch puts it, code that loads it)]."""
     import ui_lettering
     at = lambda addr: IMAGE + addr - BASE
-    base = entries[BIG_ENTRY][0]
-    def repoint(old, new, code):
-        lui, addiu = code
-        hi, lo = (old + 0x8000) >> 16, old & 0xFFFF
-        if struct.unpack_from("<I", ara, at(lui))[0] != 0x3C040000 | hi or \
-                struct.unpack_from("<I", ara, at(addiu))[0] != 0x24840000 | lo:
-            die(f"the code at {lui:#x}, {addiu:#x} does not load {old:#x}")
-        hi, lo = (new + 0x8000) >> 16, new & 0xFFFF
-        ara[at(lui):at(lui) + 4] = struct.pack("<I", 0x3C040000 | hi)        # lui a0, hi
-        ara[at(addiu):at(addiu) + 4] = struct.pack("<I", 0x24840000 | lo)    # addiu a0, a0, lo
-
-    widths, bwidths = {}, {}
+    frames, widths, bwidths = {}, {}, {}
     for ch, f, height, ws in [(c, f, BIG_HEIGHT, widths) for c, f in BIG_LETTERS.items()] + \
                              [(c, f, BANNER_HEIGHT, bwidths) for c, f in BANNER_LETTERS.items()]:
         off, box = BIG_FRAMES[f]
@@ -532,9 +564,9 @@ def build_big(ara, hag, entries):
             for x, c in enumerate(row):
                 if c == "#":
                     px[(y0 + y) * box + x0 + x] = 15
-        o = base + off
-        hag[o:o + box * box // 2] = bytes(px[i] | px[i + 1] << 4 for i in range(0, len(px), 2))
+        frames[f] = bytes(px)
         ws[ch] = w
+    tables = []
     for word, addr, new, code, cx, cy, sx in BIG_TABLES:
         o = at(addr)
         old = []
@@ -548,13 +580,9 @@ def build_big(ara, hag, entries):
             out += struct.pack("<bbBBhhB", sx, sx, attr, depth, round(x + w / 2), cy, BIG_LETTERS[c]) + rgb
             x += w + BIG_GAP * sx / 16
         out += bytes(12)
-        if new is None:
-            if len(out) > 12 * (len(old) + 1):
-                die(f"big {word}: {len(word)} letters, the table holds {len(old)}")
-            ara[o:o + len(out)] = out
-        else:
-            ara[at(new):at(new) + len(out)] = out
-            repoint(addr, new, code)
+        if new is None and len(out) > 12 * (len(old) + 1):
+            die(f"big {word}: {len(word)} letters, the table holds {len(old)}")
+        tables.append((word, addr, out, new, code))
     for word, addr, was, new, code, cx in BANNERS:
         if tuple(struct.unpack_from("<h", ara, at(addr) + 8 * i + 6)[0] for i in range(6)) != was + (0,):
             die(f"banner {word}: the list at {addr:#x} is not the one expected")
@@ -564,9 +592,36 @@ def build_big(ara, hag, entries):
             out += struct.pack("<hhhh", round(x + w / 2), 0, 0, BANNER_LETTERS[c])
             x += w + BIG_GAP
         out += bytes(8)
-        ara[at(new):at(new) + len(out)] = out
-        repoint(addr, new, code)
-    return [w for w, *_ in BIG_TABLES] + [w for w, *_ in BANNERS]
+        tables.append((word, addr, out, new, code))
+    return frames, tables
+
+
+def build_big(ara, hag, entries):
+    """The big headings in English: letters into the frames, then the tables."""
+    at = lambda addr: IMAGE + addr - BASE
+    base = entries[BIG_ENTRY][0]
+    def repoint(old, new, code):
+        lui, addiu = code
+        hi, lo = (old + 0x8000) >> 16, old & 0xFFFF
+        if struct.unpack_from("<I", ara, at(lui))[0] != 0x3C040000 | hi or \
+                struct.unpack_from("<I", ara, at(addiu))[0] != 0x24840000 | lo:
+            die(f"the code at {lui:#x}, {addiu:#x} does not load {old:#x}")
+        hi, lo = (new + 0x8000) >> 16, new & 0xFFFF
+        ara[at(lui):at(lui) + 4] = struct.pack("<I", 0x3C040000 | hi)        # lui a0, hi
+        ara[at(addiu):at(addiu) + 4] = struct.pack("<I", 0x24840000 | lo)    # addiu a0, a0, lo
+
+    frames, tables = big_english(ara)
+    for f, px in frames.items():
+        off, box = BIG_FRAMES[f]
+        o = base + off
+        hag[o:o + box * box // 2] = bytes(px[i] | px[i + 1] << 4 for i in range(0, len(px), 2))
+    for word, addr, out, new, code in tables:
+        if new is None:
+            ara[at(addr):at(addr) + len(out)] = out
+        else:
+            ara[at(new):at(new) + len(out)] = out
+            repoint(addr, new, code)
+    return [t[0] for t in tables]
 
 
 def hagecho_entries(do):
