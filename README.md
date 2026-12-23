@@ -16,7 +16,7 @@ The title logo and FMV stay as they are, for now.
 
 ## You need
 
-- Your own copy of the Japanese disc, as a single `.bin` (2352-byte sectors) with its `.cue`. The patch was made against this image:
+- Your own copy of the Japanese disc, as a single `.bin` (2352-byte sectors) with its `.cue`. The patch was made against this image, the [Redump](http://redump.org) one:
 
   | | |
   |---|---|
@@ -26,19 +26,25 @@ The title logo and FMV stay as they are, for now.
   | MD5 | `f162a25833bd0fc92e1b0c6da88cdb7a` |
   | SHA-1 | `b648451d4ee6bfa29f56467551d3ec3240e2eebe` |
 
-- An xdelta tool: [xdelta3](https://github.com/jmacd/xdelta), or a front end such as Delta Patcher or xdelta UI. Online patchers such as [Rom Patcher JS](https://www.marcrobledo.com/RomPatcher.js/) also take xdelta files.
+- For the xdelta patch, an xdelta tool: [xdelta3](https://github.com/jmacd/xdelta), or a front end such as Delta Patcher or xdelta UI. Online patchers such as [Rom Patcher JS](https://www.marcrobledo.com/RomPatcher.js/) also take xdelta files.
+- For the PPF patch, a tool that takes PPF 3.0, such as Rom Patcher JS.
 
 No disc data comes with this patch.
 
 ## Applying the patch
 
-Download `rakugaki-showtime-en.xdelta` from the [Releases](../../releases) page, then:
+There are two patches on the [Releases](../../releases) page, and you need only one. Both go on the untouched Japanese `.bin`, not on an image that already has an earlier version of the patch.
+
+- `rakugaki-showtime-en.xdelta` if your `.bin` has the CRC32 above.
+- `rakugaki-showtime-en.ppf` if it doesn't. See [If the CRC32 doesn't match](#if-the-crc32-doesnt-match).
+
+For the xdelta:
 
 ```sh
 xdelta3 -d -s "Rakugaki Showtime (Japan).bin" rakugaki-showtime-en.xdelta "Rakugaki Showtime (English).bin"
 ```
 
-Copy the `.cue` next to the new `.bin`, and change the `FILE` line in the copy to the new file name. The patched image should be:
+Copy the `.cue` next to the new `.bin`, and change the `FILE` line in the copy to the new file name. If you started from the image above, either patch gives:
 
 | | |
 |---|---|
@@ -46,6 +52,20 @@ Copy the `.cue` next to the new `.bin`, and change the `FILE` line in the copy t
 | SHA-1 | `053a11fe4adb4f5b1edc794201aafe48fcda30c9` |
 
 It has been tested in the RetroArch PCSX ReARMed core.
+
+### If the CRC32 doesn't match
+
+First check that you're looking at the right file:
+
+- Take the CRC32 of the `.bin` itself, not of the `.zip`, `.7z`, `.chd` or `.cue`.
+- If you have a CHD, extract it first: `chdman extractcd -i game.chd -o game.cue -ob game.bin`
+- Make sure the image hasn't been patched already.
+
+If it still doesn't match, you probably have a different rip of the disc:
+
+- **A `.bin` with 2352-byte sectors:** use the PPF. It only writes the bytes that change, so it doesn't need the rest of the image to match. It won't work if the rip has its data at different positions, so keep a copy of your original. The patched image won't have the CRC32 above either.
+- **An `.iso` (2048-byte sectors):** neither patch fits. Patch it with the tool in this repository, as described below.
+- **A `.pbp` or `.ecm`:** convert it to `.bin` first.
 
 ## Building the patch from source
 
@@ -57,7 +77,7 @@ python3 tools/en_disc.py "Rakugaki Showtime (Japan).cue" "Rakugaki Showtime (Eng
 
 The input can be a CHD, a cue sheet with its bins, a raw `.bin` or an `.iso`, and the output is written in the same form. Only the changed sectors are rewritten, with fresh EDC/ECC; every file keeps its size and place on the disc. `--report` lists every string with its room and the bytes its English takes.
 
-`tools/make_xdelta.sh "Rakugaki Showtime (Japan).bin"` builds the release xdelta and checks it.
+`tools/make_xdelta.sh "Rakugaki Showtime (Japan).bin"` builds the release xdelta and PPF and checks them.
 
 Requirements:
 - Python 3 with [Pillow](https://python-pillow.org)
