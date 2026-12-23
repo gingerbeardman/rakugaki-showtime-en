@@ -30,6 +30,7 @@ game's CLUT colours. translations/ui/words.tsv lists every word picture the game
 
 words.tsv columns: id, tpx, tpy, u, v, w, h, hash, clut (16 colours, hex), english, align, disc, note.
 disc: the picture's first row in HAGECHO.BIN and the bytes from one row to the next (offset/stride, hex).
+A row without tpx is a picture found on the disc that no screen has been seen to draw.
 align: c (default) centres the English in its slot; r and l push it to the right or left edge, for a
 heading the game draws from two pictures side by side (CHARACTER | SELECT) so the words meet.
 """
@@ -244,6 +245,8 @@ def cmd_locate(a):
             continue
         w, h = int(r["w"]), int(r["h"])
         px = Image.open(JA / f"{r['id']}.png").tobytes()
+        if not r["tpx"]:
+            continue
         if w % 2 or int(r["u"]) % 2:
             print(f"{r['id']}: not byte-aligned, skipped")
             continue

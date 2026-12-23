@@ -42,8 +42,8 @@ Copy the `.cue` next to the new `.bin`, and change the `FILE` line in the copy t
 
 | | |
 |---|---|
-| CRC32 | `96832d70` |
-| SHA-1 | `c0b2c014d74a2876acbaa3f15ce76c8b7cd4bf83` |
+| CRC32 | `f51132e8` |
+| SHA-1 | `053a11fe4adb4f5b1edc794201aafe48fcda30c9` |
 
 It has been tested in the RetroArch PCSX ReARMed core.
 
@@ -67,7 +67,7 @@ Requirements:
 
 ## How it works
 
-Everything changes in two files: `ARA.BIN` (the main program and its data) and `HAGECHO.BIN` (the stage modules and graphics). Only 69 sectors change.
+Everything changes in two files: `ARA.BIN` (the main program and its data) and `HAGECHO.BIN` (the stage modules and graphics). Only 77 sectors change.
 
 - **Text.** The game prints 16 px full-width characters only. The text printer and the glyph routine the control tips use are rewritten in MIPS assembly (`tools/en_disc/block.s`, `glyph.s`) to draw ASCII in a proportional 8 px half-width font, so English fits in the space the Japanese had. The font goes into the font sheet's hiragana cells, which no English text needs. Full-width A–Z, digits, katakana and symbols still work.
 - **Strings** (`translations/en.tsv`) are rewritten in place. The `disc` column holds a shorter English where a line has no more room than its Japanese bytes. The control tips (`translations/training.tsv`) are repacked into their own space and their line pointers moved.

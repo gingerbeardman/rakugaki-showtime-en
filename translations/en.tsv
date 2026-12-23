@@ -115,7 +115,7 @@
 オマエはよわかった	You were weak.
 グッバイフォーエバー	Goodbye forever.
 だいおうじょう	A peaceful passing.		Peaceful end.
-なんだそのザマは？	What a sorry sight!
+なんだそのザマは？	What a sorry sight!		What a sad sight!
 おまえのチカラはこんなものか	Is that all you've got?
 プレイヤーがわるかったな	Blame the player.
 きみにナミダはにあわない	Tears don't suit you.
@@ -217,13 +217,13 @@
 　ハード	Hard	r
 　ノーマル	Normal	r
 　イージー	Easy	r
-マジすごいよキミ	You're seriously good!		You're really good!
+マジすごいよキミ	You're seriously good!		You're real good!
 ザコマスターっす	I'm the Zako Master!		I'm Zako Master!
 イェ～イ！	Yeah!
 サルっていうな！	Don't call me a monkey!		I'm not a monkey!
 やるじゃねーか！	Not bad, huh!
 けっ！シケてるゼ	Tch! How lame.
-ズルやりしたろ？	You cheated, right?
+ズルやりしたろ？	You cheated, right?		You cheated, huh?
 おかしいよオマエ	You're crazy.
 なげなどいらぬ！	Who needs throws!
 カビラじゃねーぞ	I'm not Kabira!
@@ -234,9 +234,9 @@
 オゥイェァワォ！	Oh yeah, wow!
 きらわれた？	Do they hate me?		They hate me?
 もっとつよいハズ	I should be stronger.		Should be stronger
-よわいよチミィ～	You're weak, kiddo~
-とーぜんよゲヘヘ	Naturally! Heh heh.
-たりないわァン	Not enough, ahn~		Need more, ahn~
+よわいよチミィ～	You're weak, kiddo~		You're weak, kid~
+とーぜんよゲヘヘ	Naturally! Heh heh.		Naturally! He he.
+たりないわァン	Not enough, ahn~		Need more, ah~
 んふ、ダメねぇ～	Mm-hm, no good~
 あたしのトリコね	You're under my spell.		You're mine now.
 みたわね～？！	You saw, didn't you?!		You saw that?!
@@ -259,7 +259,7 @@
 ニンともカンとも	Nin-credible!
 なかなかでゴザル	Most impressive.
 じつはツライかも	Actually, it's tough.		It's tough, really
-ギンガはワガモノ	The galaxy is mine!
+ギンガはワガモノ	The galaxy is mine!		The galaxy's mine!
 チキュウをシハイ	I rule the Earth!
 バウォッホホホゥ	Bwohohohoh!
 みなおしたでぇ～	I'm impressed~
@@ -268,9 +268,9 @@
 　やるじゃん！！	Not bad!!	c
 　　イイカンジ？	Feeling good?	c
 　　まだまだだな	Still a way to go.	c	Still a way to go
-よくぞきわめた！	You've mastered it!
+よくぞきわめた！	You've mastered it!		You've mastered it
 もはやムテキなり	Now truly invincible!		Truly invincible!
-つかれたね	Tiring, huh?		Tired, huh?
+つかれたね	Tiring, huh?		Tired, eh?
 
 # ---- staff credits (HAGECHO.BIN 0x225f8c): roles translated, names romanised in Japanese order; the staff roll draws in 2-byte units, so ／ ＆ ～ are written as ASCII there (tools/en_disc.py unit_text) ----
 さんくず／がんぞー	Thanks／Ganzo
@@ -321,6 +321,6 @@
 まじめな　ソフトウエアさぽーとのみなさん／はなわ　てるひこ　＆　かの　けんじろう　＆　なかのめ　のりこ	Diligent Software Support／Hanawa Teruhiko ＆ Kano Kenjiro ＆ Nakanome Noriko
 やさしい　こうこくセンデンのみなさん／ふたみ　しんじ　＆　やまもと　ひでき　＆　おおさわ　むねひろ　＆　なんば　あきら　＆　よしかわ　るみ　＆　やまぎし　ほたか	Kind Advertising and PR／Futami Shinji ＆ Yamamoto Hideki ＆ Osawa Munehiro ＆ Namba Akira ＆ Yoshikawa Rumi ＆ Yamagishi Hotaka
 すごい　えいぎょうのヒトたち／かにえ　はじめ　＆　たぐち　こうじ　＆　かつらぎ　まさはる　＆　おおさき　ともよし　＆　たかだ　こうじ　＆　ふろ　ゆうけん　＆　のむら　としひで　＆　とだ　じゅん　＆　はばら　さおり	Amazing Sales People／Kanie Hajime ＆ Taguchi Koji ＆ Katsuragi Masaharu ＆ Osaki Tomoyoshi ＆ Takada Koji ＆ Furo Yuken ＆ Nomura Toshihide ＆ Toda Jun ＆ Habara Saori
-あそんでくれたキミ	And you, for playing		And you, the player
+あそんでくれたキミ	And you, for playing		& you, the player
 かってくれたキミ	And you, for buying it		And you, the buyer
 トレジャー／エニックス　１９９９	Treasure／Enix 1999

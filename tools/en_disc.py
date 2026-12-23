@@ -345,12 +345,23 @@ def build_strings(files, adv, report):
             probs.append(f"en.tsv:{n}: {ja} not found on the disc")
             continue
         for name, p, room in hits:
-            if name == "HAGECHO.BIN" and unit_lo <= p < unit_hi:   # drawn a 16 px unit at a time
-                body = unit_text((disc or en).replace("\\t", "\t").replace("\\\\", "\\"), align, len(jb), room)
+            s = (disc or en).replace("\\t", "\t").replace("\\\\", "\\")
+            taunt = name == "ARA.BIN" and TAUNTS[0] <= BASE + p - IMAGE < TAUNTS[1]
+            if taunt or name == "HAGECHO.BIN" and unit_lo <= p < unit_hi:   # drawn a 16 px unit at a time
+                body = unit_text(s, "l" if taunt else align, 0 if taunt else len(jb), room)
+                if len(body) > room:             # never cut short: an odd length hides the ending 0 (unit_text)
+                    probs.append(f"en.tsv:{n}: {ja}: the English takes {len(body)} bytes in whole units, the room is {room - 1} ({name} {p:#x})")
+                    continue
+                if taunt:                        # the game centres a taunt by its length: no padding
+                    d = files[name]
+                    d[p:p + room + 1] = body + bytes(room + 1 - len(body))
+                    if report:
+                        print(f"{name}\t{p:#x}\t{len(jb)}\t{room}\t{len(body)}\t{ja}\t{disc or en}")
+                    continue
             else:
                 body = (bytes([1, max(1, min(255, off + 128))]) if off else b"") + txt
-            if len(body) > room:                 # no room for the offset: spaces (4 px each) instead
-                body = b" " * max(0, min(room - len(txt), (off + 2) // 4)) + txt
+                if len(body) > room:             # no room for the offset: spaces (4 px each) instead
+                    body = b" " * max(0, min(room - len(txt), (off + 2) // 4)) + txt
             if len(body) < len(jb):
                 body += b"\x02" * (len(jb) - len(body))   # padding: the same length as the Japanese
             if report:
@@ -364,13 +375,15 @@ def build_strings(files, adv, report):
 
 
 UNIT_ENTRY = 6   # HAGECHO entry 6 (s06rl, the staff roll) draws its text through f_8003ce18: units
+TAUNTS = (0x800A6768, 0x800A69A8)   # the lines shown when a player is beaten (f_8006dae4): units too
 
 
 def unit_text(s, align, jlen, room):
     """English for a string drawn a 16 px unit (2 bytes) at a time (glyph.s): two ASCII letters a unit,
     and a full-width character must start a unit, so a space goes before one that would not. Aligned
     with leading spaces (8 px each), not the printer's offset code, which units would draw. The credits'
-    ／ ＆ ～ become ASCII (the staff roll does not split on them)."""
+    ／ ＆ ～ become ASCII (the staff roll does not split on them). The game looks for the ending 0 only
+    at the start of a unit, so the text has an even length: an odd one would run on into the next string."""
     s = s.replace("／", "/").replace("＆", "&").replace("～", "~")
     def build(lead):
         out = b" " * lead
